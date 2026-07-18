@@ -56,6 +56,12 @@ function SignupRC() {
     onError: (error) => {
       if (isHTTPError(error)) {
         const code = (error as any).data?.error?.code;
+        if (code === "MAIL_GUARD") {
+          return toast.error("Email blocked temporarily", {
+            description:
+              "Email provided is not permitted to test this demonstration. Only a select few have been selected so as to prevent abuse and protect domain reputation.",
+          });
+        }
         if (code === "DUPLICATE_EMAIL") {
           return toast.error("Email already in use", {
             description: "An account with this email already exists.",
