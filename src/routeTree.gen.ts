@@ -9,31 +9,35 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as ProtectedRouteRouteImport } from './routes/_protected/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProtectedAccountRouteImport } from './routes/_protected/account'
+import { Route as ProtectedRouteRouteImport } from './routes/_protected/route'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as authAuthRouteRouteImport } from './routes/(auth)/_auth/route'
+import { Route as ProtectedAccountRouteImport } from './routes/_protected/account'
 import { Route as ProtectedDashboardIndexRouteImport } from './routes/_protected/dashboard/index'
-import { Route as authAuthSignupIndexRouteImport } from './routes/(auth)/_auth/signup/index'
-import { Route as authAuthSigninIndexRouteImport } from './routes/(auth)/_auth/signin/index'
 import { Route as authAuthCheckEmailIndexRouteImport } from './routes/(auth)/_auth/check-email/index'
+import { Route as authAuthSigninIndexRouteImport } from './routes/(auth)/_auth/signin/index'
 import { Route as authAuthSigninForgotPasswordRouteImport } from './routes/(auth)/_auth/signin/forgot-password'
-import { Route as authAuthSigninVerifyEmailTokenRouteImport } from './routes/(auth)/_auth/signin/verify-email/$token'
+import { Route as authAuthSignupIndexRouteImport } from './routes/(auth)/_auth/signup/index'
 import { Route as authAuthSigninResetPasswordTokenRouteImport } from './routes/(auth)/_auth/signin/reset-password/$token'
+import { Route as authAuthSigninVerifyEmailTokenRouteImport } from './routes/(auth)/_auth/signin/verify-email/$token'
 
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedRouteRoute = ProtectedRouteRouteImport.update({
   id: '/_protected',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const authAuthRouteRoute = authAuthRouteRouteImport.update({
+  id: '/(auth)/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedAccountRoute = ProtectedAccountRouteImport.update({
@@ -41,28 +45,19 @@ const ProtectedAccountRoute = ProtectedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
-const authAuthRouteRoute = authAuthRouteRouteImport.update({
-  id: '/(auth)/_auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProtectedDashboardIndexRoute = ProtectedDashboardIndexRouteImport.update({
   id: '/dashboard/',
   path: '/dashboard/',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
-const authAuthSignupIndexRoute = authAuthSignupIndexRouteImport.update({
-  id: '/signup/',
-  path: '/signup/',
+const authAuthCheckEmailIndexRoute = authAuthCheckEmailIndexRouteImport.update({
+  id: '/check-email/',
+  path: '/check-email/',
   getParentRoute: () => authAuthRouteRoute,
 } as any)
 const authAuthSigninIndexRoute = authAuthSigninIndexRouteImport.update({
   id: '/signin/',
   path: '/signin/',
-  getParentRoute: () => authAuthRouteRoute,
-} as any)
-const authAuthCheckEmailIndexRoute = authAuthCheckEmailIndexRouteImport.update({
-  id: '/check-email/',
-  path: '/check-email/',
   getParentRoute: () => authAuthRouteRoute,
 } as any)
 const authAuthSigninForgotPasswordRoute =
@@ -71,16 +66,21 @@ const authAuthSigninForgotPasswordRoute =
     path: '/signin/forgot-password',
     getParentRoute: () => authAuthRouteRoute,
   } as any)
-const authAuthSigninVerifyEmailTokenRoute =
-  authAuthSigninVerifyEmailTokenRouteImport.update({
-    id: '/signin/verify-email/$token',
-    path: '/signin/verify-email/$token',
-    getParentRoute: () => authAuthRouteRoute,
-  } as any)
+const authAuthSignupIndexRoute = authAuthSignupIndexRouteImport.update({
+  id: '/signup/',
+  path: '/signup/',
+  getParentRoute: () => authAuthRouteRoute,
+} as any)
 const authAuthSigninResetPasswordTokenRoute =
   authAuthSigninResetPasswordTokenRouteImport.update({
     id: '/signin/reset-password/$token',
     path: '/signin/reset-password/$token',
+    getParentRoute: () => authAuthRouteRoute,
+  } as any)
+const authAuthSigninVerifyEmailTokenRoute =
+  authAuthSigninVerifyEmailTokenRouteImport.update({
+    id: '/signin/verify-email/$token',
+    path: '/signin/verify-email/$token',
     getParentRoute: () => authAuthRouteRoute,
   } as any)
 
@@ -173,11 +173,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_protected': {
@@ -187,11 +187,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(auth)/_auth': {
+      id: '/(auth)/_auth'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof authAuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_protected/account': {
@@ -201,13 +208,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedAccountRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
-    '/(auth)/_auth': {
-      id: '/(auth)/_auth'
-      path: ''
-      fullPath: ''
-      preLoaderRoute: typeof authAuthRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_protected/dashboard/': {
       id: '/_protected/dashboard/'
       path: '/dashboard'
@@ -215,11 +215,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedDashboardIndexRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
-    '/(auth)/_auth/signup/': {
-      id: '/(auth)/_auth/signup/'
-      path: '/signup'
-      fullPath: '/signup/'
-      preLoaderRoute: typeof authAuthSignupIndexRouteImport
+    '/(auth)/_auth/check-email/': {
+      id: '/(auth)/_auth/check-email/'
+      path: '/check-email'
+      fullPath: '/check-email/'
+      preLoaderRoute: typeof authAuthCheckEmailIndexRouteImport
       parentRoute: typeof authAuthRouteRoute
     }
     '/(auth)/_auth/signin/': {
@@ -229,13 +229,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authAuthSigninIndexRouteImport
       parentRoute: typeof authAuthRouteRoute
     }
-    '/(auth)/_auth/check-email/': {
-      id: '/(auth)/_auth/check-email/'
-      path: '/check-email'
-      fullPath: '/check-email/'
-      preLoaderRoute: typeof authAuthCheckEmailIndexRouteImport
-      parentRoute: typeof authAuthRouteRoute
-    }
     '/(auth)/_auth/signin/forgot-password': {
       id: '/(auth)/_auth/signin/forgot-password'
       path: '/signin/forgot-password'
@@ -243,11 +236,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authAuthSigninForgotPasswordRouteImport
       parentRoute: typeof authAuthRouteRoute
     }
-    '/(auth)/_auth/signin/verify-email/$token': {
-      id: '/(auth)/_auth/signin/verify-email/$token'
-      path: '/signin/verify-email/$token'
-      fullPath: '/signin/verify-email/$token'
-      preLoaderRoute: typeof authAuthSigninVerifyEmailTokenRouteImport
+    '/(auth)/_auth/signup/': {
+      id: '/(auth)/_auth/signup/'
+      path: '/signup'
+      fullPath: '/signup/'
+      preLoaderRoute: typeof authAuthSignupIndexRouteImport
       parentRoute: typeof authAuthRouteRoute
     }
     '/(auth)/_auth/signin/reset-password/$token': {
@@ -255,6 +248,13 @@ declare module '@tanstack/react-router' {
       path: '/signin/reset-password/$token'
       fullPath: '/signin/reset-password/$token'
       preLoaderRoute: typeof authAuthSigninResetPasswordTokenRouteImport
+      parentRoute: typeof authAuthRouteRoute
+    }
+    '/(auth)/_auth/signin/verify-email/$token': {
+      id: '/(auth)/_auth/signin/verify-email/$token'
+      path: '/signin/verify-email/$token'
+      fullPath: '/signin/verify-email/$token'
+      preLoaderRoute: typeof authAuthSigninVerifyEmailTokenRouteImport
       parentRoute: typeof authAuthRouteRoute
     }
   }

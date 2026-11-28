@@ -21,7 +21,7 @@ const api = ky.create({
   baseUrl: import.meta.env.VITE_API_URL,
   credentials: "include",
   headers: {
-    "content-type": "application/json",
+    "X-CSRF-Protection": "1",
   },
   hooks: {
     beforeError: [
