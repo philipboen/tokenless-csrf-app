@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { IconArrowUpRight } from "@tabler/icons-react";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -19,13 +20,13 @@ function Index() {
         </h3>
         <div className="space-y-4">
           <p className="leading-6 text-justify">
-            Session-based authentication stores a user&apos;s identity on the server and relies on
-            cookies the browser automatically includes with every matching request which in turn
-            introduces the risk of Cross-Site Request Forgery (CSRF). The tokenless defense pattern,
-            a modern approach to secure web authentication, mitigates this not with a shared secret,
-            but by enforcing browser-level constraints that attackers cannot satisfy: requiring
-            non-simple Content-Types to force CORS preflight, validating Origin and Referer headers,
-            and leveraging Fetch Metadata headers that browsers set and attackers cannot forge.
+            Session-based authentication stores a user&apos;s identity on the server and uses a
+            cookie to associate requests with that session. Because browsers may send cookies
+            automatically, a malicious site can try to make a signed-in user&apos;s browser send an
+            unwanted request. This project reduces that CSRF risk without a synchronizer token or
+            using the double submit cookie pattern, but by using Go&apos;s{" "}
+            <code>http.CrossOriginProtection</code>, a restricted CORS policy, and a required custom
+            header.
             {!showMore && "... "}{" "}
             <span>
               <Button
@@ -40,38 +41,44 @@ function Index() {
           <div className={cn("space-y-4", showMore ? "" : "hidden")}>
             <p>
               In local development, the frontend runs on localhost:5173 and the API on
-              localhost:4000. Although these are different ports, browsers treat them as the same
-              site because ports are excluded from the same-site determination. This means
-              Sec-Fetch-Site resolves to same-site for all requests between them, the session cookie
-              flows freely, and every security middleware behaves exactly as it will in production.
-              The only intentional relaxations are that Secure is not set on the cookie since there
-              is no HTTPS, and the Domain attribute is omitted since localhost does not require it.
+              localhost:4000. Different ports make them cross-origin, but they are still same-site.
+              The browser sends Sec-Fetch-Site: same-site, and SameSite=Lax cookies can be included
+              with credentialed requests. CORS and Go&apos;s cross-origin protection allow requests
+              from the frontend; the browser supplies the Origin header, and the custom header
+              triggers a preflight. The session cookie is HttpOnly. Secure is disabled for local
+              HTTP, and a Domain attribute is not needed for localhost.
             </p>
             <p>
-              In production, the frontend is served from example.com and the API from
-              api.example.com. As subdomains of the same registrable domain, the browser treats
-              these as same-site, so Sec-Fetch-Site remains same-site and the session cookie is
-              attached to all API requests as intended. The cookie is set with Secure: true, Domain:
-              .example.com to cover both subdomains, and SameSite: Lax. CORS is locked to
-              https://example.com as the only allowed origin. Any request arriving from outside this
-              domain such as a phishing link, a cross-site form, or a scripted fetch is rejected at
-              the Fetch Metadata layer before the handler is ever reached.
+              In production, the frontend could be at https://example.com and the API at
+              https://api.example.com. They are cross-origin but same-site, so credentialed requests
+              can include the session cookie. CORS and Go&apos;s cross-origin protection must allow
+              the frontend&apos;s origin. For HTTPS, set Secure on the HttpOnly, SameSite=Lax
+              cookie. A Domain attribute is not needed if only the API uses the cookie. Unsafe
+              cross-origin browser requests from other origins are rejected; safe methods are
+              allowed and must not change data.
             </p>
             <p>
-              If the frontend and API were on entirely separate domains like example.com and
-              api.test.com they would be cross-site to each other. The browser would set
-              Sec-Fetch-Site: cross-site on every request the frontend makes to the API, which the
-              current middleware would reject as an attack. The session cookie would also not be
-              sent cross-site under SameSite=Lax. Making this architecture work would require
-              loosening both the Fetch Metadata policy and the SameSite setting to None; Secure,
-              which significantly expands the attack surface and would require explicit CSRF tokens
-              as a compensating control which is precisely the complexity the same-site setup was
-              designed to avoid.
+              If the frontend and API are on different sites, such as example.com and api.test.com,
+              the browser treats their requests as cross-site. The API can trust the frontend, but a
+              SameSite=Lax cookie is not sent with cross-site fetch requests, so the API cannot
+              identify the signed-in session and protected requests fail as unauthenticated.
+              SameSite=None; Secure permits cross-site cookie use, but does not override browser
+              privacy controls. Safari can block third-party cookies, while Firefox can partition
+              them by top-level site to limit cross-site tracking. If blocked, the API receives no
+              session cookie; if partitioned, the browser keeps separate cookie state for each
+              top-level site. Keeping both apps on the same site avoids these cookie restrictions.
             </p>
           </div>
         </div>
-        <Button className="w-fit rounded-none" asChild>
-          <Link to="/signup">Try Now</Link>
+        <Button variant="link" className="p-0 w-fit rounded-none" asChild>
+          <a
+            href="https://github.com/philipboen/tokenless-csrf-api"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View source on GitHub
+            <IconArrowUpRight />
+          </a>
         </Button>
       </div>
     </main>
