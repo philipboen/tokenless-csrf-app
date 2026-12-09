@@ -18,11 +18,12 @@ on:
       - .prettierignore
       - .prettierrc
       - components.json
-  
+
   workflow_dispatch:
 
 env:
   NODE_VERSION: 24.16.0
+  PNPM_VERSION: 10
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -37,34 +38,29 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v6.0.3
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          cache: true
+
       - name: Set up Node.js
         uses: actions/setup-node@v6.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2.2.0
-
-      - name: Cache Bun global cache
-        uses: actions/cache@v5.0.5
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-
-
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Security audit
         continue-on-error: true
-        run: bun audit --audit-level=high
+        run: pnpm audit --audit-level=high
 
       - name: Lint
-        run: bun run lint:check
+        run: pnpm run lint:check
 
       - name: Build
-        run: bun run build
+        run: pnpm run build
         env:
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
 
@@ -89,9 +85,6 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v6.0.3
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2.2.0
 
       - name: Download build artifact
         uses: actions/download-artifact@v8.0.1
