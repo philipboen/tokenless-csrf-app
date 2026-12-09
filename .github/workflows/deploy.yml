@@ -18,6 +18,8 @@ on:
       - .prettierignore
       - .prettierrc
       - components.json
+  
+  workflow_dispatch:
 
 env:
   NODE_VERSION: 24.16.0
